@@ -1,0 +1,150 @@
+
+function createMatrix(rows, cols, min, max) {
+  const matrix = [];
+  for (let i = 0; i < rows; i++) {
+    const row = [];
+    for (let j = 0; j < cols; j++) {
+      row.push(Math.floor(Math.random() * (max - min + 1)) + min);
+    }
+    matrix.push(row);
+  }
+  return matrix;
+}
+
+// Вивід матриці
+function printMatrix(matrix) {
+  const cols = matrix[0].length;
+  let header = '        ';
+  for (let j = 0; j < cols; j++) {
+    header += `стовпець ${j + 1} `;
+  }
+  console.log(header);
+  matrix.forEach((row, i) => {
+    console.log(`рядок ${i + 1} ${row.join(' ')}`);
+  });
+}
+
+//1. Циклічний зсув
+function shiftMatrix(matrix, k) {
+  const rows = matrix.length;
+  const cols = matrix[0].length;
+  const newMatrix = Array.from({ length: rows }, () => Array(cols).fill(0));
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const newRow = i - k;
+      const newCol = j + k;
+      if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols) {
+        newMatrix[newRow][newCol] = matrix[i][j];
+      }
+    }
+  }
+  return newMatrix;
+}
+
+//2. Сума після третього елемента
+function sumAfterThird(matrix) {
+  return matrix.map(row => row.slice(3).reduce((sum, val) => sum + val, 0));
+}
+
+//3. Відняти середнє арифметичне рядка
+function subtractRowAverage(matrix) {
+  return matrix.map(row => {
+    const avg = row.reduce((sum, val) => sum + val, 0) / row.length;
+    return row.map(val => val - avg);
+  });
+}
+
+//4. Видалити рядки і стовпці з максимальними елементами
+function removeMaxRowsCols(matrix) {
+  const max = Math.max(...matrix.flat());
+  const rowsToRemove = new Set();
+  const colsToRemove = new Set();
+  matrix.forEach((row, i) => {
+    row.forEach((val, j) => {
+      if (val === max) {
+        rowsToRemove.add(i);
+        colsToRemove.add(j);
+      }
+    });
+  });
+  return matrix
+    .filter((_, i) => !rowsToRemove.has(i))
+    .map(row => row.filter((_, j) => !colsToRemove.has(j)));
+}
+
+// 5. Поміняти місцями стовпці з max і min
+function swapMaxMinColumns(matrix) {
+  let max = -Infinity, min = Infinity;
+  let maxCol = 0, minCol = 0;
+  matrix.forEach(row => {
+    row.forEach((val, j) => {
+      if (val > max) {
+        max = val;
+        maxCol = j;
+      }
+      if (val < min) {
+        min = val;
+        minCol = j;
+      }
+    });
+  });
+  return matrix.map(row => {
+    const newRow = [...row];
+    [newRow[maxCol], newRow[minCol]] = [newRow[minCol], newRow[maxCol]];
+    return newRow;
+  });
+}
+
+// 6. Видалити рядок і стовпець з max значенням 
+function removeMaxRowCol(matrix) {
+  let max = -Infinity;
+  let maxRow = 0, maxCol = 0;
+  matrix.forEach((row, i) => {
+    row.forEach((val, j) => {
+      if (val > max) {
+        max = val;
+        maxRow = i;
+        maxCol = j;
+      }
+    });
+  });
+  return matrix
+    .filter((_, i) => i !== maxRow)
+    .map(row => row.filter((_, j) => j !== maxCol));
+}
+
+// === Тестування ===
+let matrix = createMatrix(4, 5, -10, 10);
+console.log("🔹 Початкова матриця:");
+printMatrix(matrix);
+
+
+
+
+//matrix = shiftMatrix(matrix, 1);
+//console.log("\n🔹 Після зсуву:");
+//printMatrix(matrix);
+
+//2.
+//const sums = sumAfterThird(matrix);
+//console.log("\n🔹 Суми після третього елемента:", sums);
+
+//3.
+//matrix = subtractRowAverage(matrix);
+//console.log("\n🔹 Після віднімання середнього:");
+//printMatrix(matrix);
+
+//4.
+//matrix = removeMaxRowsCols(matrix);
+//console.log("\n🔹 Після видалення рядків/стовпців з max:");
+//printMatrix(matrix);
+
+//5.
+//matrix = swapMaxMinColumns(matrix);
+//console.log("\n🔹 Після обміну стовпців з max і min:");
+//printMatrix(matrix);
+
+//6.
+//matrix = removeMaxRowCol(matrix);
+//console.log("\n🔹 Після видалення рядка/стовпця з max:");
+//printMatrix(matrix);
